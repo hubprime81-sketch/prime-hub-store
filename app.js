@@ -176,8 +176,15 @@
       if (nf) { nf.hidden = false; }
       return;
     }
+    var demo = isDemo();
     document.title = p.name + ' | متجر برايم هب';
     var qty = 1;
+    var orderCta = demo
+      ? '<span class="btn btn-line is-demo" role="note">الطلب مش مفعّل — معاينة</span>'
+      : '<a class="btn btn-gold" id="waBtn" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>';
+    var noteText = demo
+      ? 'دي نسخة معاينة للمتجر: تقدر تجرّب السلة وإتمام الطلب، بس مفيش أي طلب بيتبعت ولا بيتم تنفيذه.'
+      : 'الطلب بيتبعت على واتساب للتأكيد. السعر النهائي والتوصيل بيتفق عليهم معاك قبل التنفيذ.';
     host.innerHTML = '' +
       '<div class="pd-thumb">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" style="width:100%;height:100%;object-fit:cover">' : '<div class="thumb" style="height:100%">' + iconFor(p.icon) + '</div>') + '</div>' +
       '<div class="pd-info">' +
@@ -193,10 +200,10 @@
         '</div>' +
         '<div class="buy-row">' +
           '<button class="btn btn-navy" type="button" id="addBtn">أضف للسلة</button>' +
-          '<a class="btn btn-gold" id="waBtn" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>' +
+          orderCta +
         '</div>' +
         '<p class="pd-note"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:0 0 auto;margin-top:3px"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg>' +
-        'الطلب بيتبعت على واتساب للتأكيد. السعر النهائي والتوصيل بيتفق عليهم معاك قبل التنفيذ.</p>' +
+        noteText + '</p>' +
       '</div>';
 
     var out = $('#qtyOut');
@@ -207,11 +214,13 @@
     function refresh() {
       out.textContent = qty;
       minus.disabled = qty <= 1;
-      wa.setAttribute('href', waLink(
-        'السلام عليكم، عايز أطلب من متجر برايم هب:\n' +
-        '• ' + p.name + ' × ' + qty + ' = ' + money(p.price * qty) + '\n' +
-        'ياريت تأكدولي السعر والتوصيل.'
-      ));
+      if (wa) {
+        wa.setAttribute('href', waLink(
+          'السلام عليكم، عايز أطلب من متجر برايم هب:\n' +
+          '• ' + p.name + ' × ' + qty + ' = ' + money(p.price * qty) + '\n' +
+          'ياريت تأكدولي السعر والتوصيل.'
+        ));
+      }
     }
     minus.addEventListener('click', function () { if (qty > 1) { qty--; refresh(); } });
     plus.addEventListener('click', function () { if (qty < 99) { qty++; refresh(); } });
@@ -287,6 +296,7 @@
     var form = $('#checkoutForm');
     var sum = $('#orderSummary');
     if (!form || !sum) { return; }
+    var demo = isDemo();
     var items = cartItems();
     if (!items.length) {
       form.hidden = true;
@@ -300,6 +310,13 @@
       }).join('') +
       '<div class="sum-row"><span>التوصيل</span><span>بيتفق عليه على واتساب</span></div>' +
       '<div class="sum-row total"><span>الإجمالي</span><span>' + money(cartTotal(items)) + '</span></div>';
+
+    var submitBtn = form.querySelector('button[type=submit]');
+    var hint = form.querySelector('.form-hint');
+    if (demo) {
+      if (submitBtn) { submitBtn.textContent = 'معاينة الطلب (مش بيتبعت)'; }
+      if (hint) { hint.textContent = 'دي نسخة معاينة: الزرار بيعرض شكل الرسالة اللي كانت هتتبعت على واتساب برايم هب، ومش بيبعت أي حاجة لأي حد.'; }
+    }
 
     var fields = {
       name: { el: $('#cName'), test: function (v) { return v.trim().length >= 3; }, msg: 'اكتب الاسم بالكامل (٣ حروف على الأقل).' },
@@ -351,14 +368,16 @@
       var text = lines.join('\n');
       var link = waLink(text);
 
-      var a = document.createElement('a');
-      a.href = link;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { a.remove(); }, 1000);
+      if (!demo) {
+        var a = document.createElement('a');
+        a.href = link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { a.remove(); }, 1000);
+      }
 
       clearCart();
       form.hidden = true;
@@ -367,25 +386,48 @@
       var panel = $('#sentPanel');
       if (panel) {
         panel.hidden = false;
-        panel.innerHTML = '' +
-          '<h2>الطلب اتجهز — كمّل على واتساب</h2>' +
-          '<p class="ref">رقم الطلب: <strong>' + esc(ref) + '</strong> · الإجمالي: <strong>' + money(cartTotal(items)) + '</strong></p>' +
-          '<p class="pd-desc">لو واتساب مفتحش لوحده، اضغط الزرار ده وابعت الرسالة اللي تحت زي ما هي.</p>' +
-          '<a class="btn btn-gold btn-block" href="' + esc(link) + '" target="_blank" rel="noopener">افتح واتساب وابعت الطلب</a>' +
-          '<pre id="sentText">' + esc(text) + '</pre>' +
-          '<a class="btn btn-line btn-block" href="index.html#products">اطلب حاجة تانية</a>';
+        if (demo) {
+          panel.innerHTML = '' +
+            '<h2>معاينة الطلب — مفيش أي رسالة اتبعتت</h2>' +
+            '<p class="ref">دي معاينة لشكل الرسالة اللي كانت هتتبعت على واتساب برايم هب. رقم المعاينة: <strong>' + esc(ref) + '</strong> · الإجمالي: <strong>' + money(cartTotal(items)) + '</strong></p>' +
+            '<p class="pd-desc">الطلب مش مفعّل في النسخة دي، ومفيش أي حاجة وصلت لحد. لما المتجر الحقيقي ينشر، نفس الزرار هيبعت الطلب على واتساب برايم هب.</p>' +
+            '<pre id="sentText">' + esc(text) + '</pre>' +
+            '<a class="btn btn-line btn-block" href="index.html#products">ارجع للمنتجات</a>';
+        } else {
+          panel.innerHTML = '' +
+            '<h2>الطلب اتجهز — كمّل على واتساب</h2>' +
+            '<p class="ref">رقم الطلب: <strong>' + esc(ref) + '</strong> · الإجمالي: <strong>' + money(cartTotal(items)) + '</strong></p>' +
+            '<p class="pd-desc">لو واتساب مفتحش لوحده، اضغط الزرار ده وابعت الرسالة اللي تحت زي ما هي.</p>' +
+            '<a class="btn btn-gold btn-block" href="' + esc(link) + '" target="_blank" rel="noopener">افتح واتساب وابعت الطلب</a>' +
+            '<pre id="sentText">' + esc(text) + '</pre>' +
+            '<a class="btn btn-line btn-block" href="index.html#products">اطلب حاجة تانية</a>';
+        }
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      toast('الطلب اتجهز للواتساب');
+      toast(demo ? 'دي معاينة — مفيش رسالة اتبعتت' : 'الطلب اتجهز للواتساب');
     });
   }
 
   /* ---------- تشغيل ---------- */
+  function isDemo() { return !!(STORE && STORE.store && STORE.store.demo); }
+
   function setGeneralWaLinks() {
+    var demo = isDemo();
     $$('.js-wa').forEach(function (a) {
-      a.setAttribute('href', waGeneral());
-      a.setAttribute('target', '_blank');
-      a.setAttribute('rel', 'noopener');
+      if (demo) {
+        a.removeAttribute('href');
+        a.removeAttribute('target');
+        a.setAttribute('aria-disabled', 'true');
+        a.classList.add('is-demo');
+        a.setAttribute('title', 'نسخة معاينة — الطلب مش مفعّل');
+        if (a.textContent.indexOf('(معاينة)') === -1) {
+          a.textContent = a.textContent.trim() + ' (معاينة)';
+        }
+      } else {
+        a.setAttribute('href', waGeneral());
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      }
     });
   }
 
