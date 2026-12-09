@@ -260,3 +260,7 @@ h1,h2,h3,p{margin:0}
 .p-name a{color:inherit;text-decoration:none}
 .p-card{transition:transform .12s ease, box-shadow .12s ease}
 @media(hover:hover){.p-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(8,23,44,.12)}}
+
+/* وضع المعاينة: أي زر طلب يبان مقفول */
+.is-demo{opacity:.62;cursor:not-allowed;pointer-events:none;filter:grayscale(.35)}
+.demo-bar strong{color:#7A1F14}
