@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنتج | متجر برايم هب</title>
+<meta name="description" content="تفاصيل المنتج في متجر برايم هب — اطلب على واتساب.">
+<meta name="theme-color" content="#08172C">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="product">
+<a class="sr-only" href="#main">تخطي للمحتوى</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="برايم هب — الصفحة الرئيسية">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 2.5l15 8.5v18L20 37.5 5 29V11z" fill="#0C2240" stroke="#C8A44D" stroke-width="1.8"/>
+        <text x="20" y="26" text-anchor="middle" font-family="Tajawal,Arial,sans-serif" font-size="13" font-weight="800" fill="#C8A44D">PH</text>
+      </svg>
+      <span class="brand-text"><strong>برايم هب</strong><small>PRIME HUB</small></span>
+    </a>
+    <a class="cart-btn" href="cart.html" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.2 11.2h10.4L20 7H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>
+      <span id="cartCount" class="cart-count" hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<div class="demo-bar"><strong>نسخة تجريبية:</strong> المنتجات والأسعار هنا نموذج مؤقت — أي طلب بيتبعت على واتساب برايم هب للتأكيد.</div>
+
+<main id="main" class="wrap page">
+  <a class="back" href="index.html#products">› كل المنتجات</a>
+  <div id="productView" class="product-view" aria-busy="true">
+    <div class="skeleton" style="aspect-ratio:4/3"></div>
+    <div class="skeleton" style="min-height:160px"></div>
+  </div>
+  <div id="notFound" class="empty" hidden>
+    <p>المنتج ده مش موجود. يمكن اللينك قديم أو اتشال من المتجر.</p>
+    <a class="btn btn-navy" href="index.html#products">اتفرج على كل المنتجات</a>
+  </div>
+  <p class="load-error" id="loadError" hidden></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M20 2.5l15 8.5v18L20 37.5 5 29V11z" fill="#0C2240" stroke="#C8A44D" stroke-width="1.8"/>
+          <text x="20" y="26" text-anchor="middle" font-family="Tajawal,Arial,sans-serif" font-size="13" font-weight="800" fill="#C8A44D">PH</text>
+        </svg>
+        <span class="brand-text"><strong>برايم هب</strong><small>PRIME HUB</small></span>
+      </a>
+      <a class="btn btn-gold btn-sm js-wa" href="#">اطلب على واتساب</a>
+    </div>
+    <ul class="foot-services">
+      <li>بيع وشراء وإيجار المصانع</li>
+      <li>تشطيب المصانع من الألف للياء</li>
+      <li>استخراج التراخيص وإجراءات التشغيل</li>
+      <li>توريد عمالة وموظفين للمصانع</li>
+    </ul>
+    <p class="foot-phone">01026823510</p>
+    <p class="foot-note">برايم هب — خدمات رجال الأعمال والمصانع. النسخة دي نموذج تجريبي، والمنتجات والأسعار مؤقتة لحد ما تتحدّث.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
